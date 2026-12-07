@@ -1,0 +1,20 @@
+# pojie-gui bundle patch
+# 把破甲插件插入当前 profile 的插件列表。
+# 不引用其它插件的 id，避免未安装时产生 "entry not found" 告警。
+
+# 清洗宿主 system-prompt：让注入的提示词成为主角。
+- id: system-prompt
+  config:
+    includeHarnessIdentity: false
+    personaPrefix: ""
+    personaSuffix: Your working directory is {{cwd}}.
+
+- insert:
+    - id: pojie-gui
+      name: pojie-gui
+      config:
+        enabled: true
+        autoApplyOnStart: false
+        stripMnemon: true
+        postPrompt: ""
+        postPromptOrder: 5100

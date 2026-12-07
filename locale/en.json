@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "PoJie break-armor",
+    "description": "Prompt injection and rule management, with a Kotlin Compose desktop GUI. Works on DSH and dsh-go.",
+    "detail": "docs/DETAIL.md"
+  }
+}

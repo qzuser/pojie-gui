@@ -1,8 +1,9 @@
-# Gradle
+# Gradle / Kotlin build
 .gradle/
 build/
-!build/                 # keep directory but ignore contents below
-build/*
+desktop/build/
+desktop/.gradle/
+desktop/.kotlin/
 *.class
 
 # IDE
@@ -18,13 +19,16 @@ build/*
 Thumbs.db
 
 # Go bridge binary
-bridge/pojie-bridge
-bridge/pojie-bridge.exe
+desktop/bridge/pojie-bridge
+desktop/bridge/pojie-bridge.exe
 
 # Reference material downloaded for study (not part of the product)
 reference/
 
-# Local runtime state
+# Local runtime state / test fixtures
 selftest-home/
 e2e-home/
+web-live-home/
+route-test-home*/
+plugin-test-home/
 *.log

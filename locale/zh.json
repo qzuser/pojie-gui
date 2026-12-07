@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "破甲 PoJie",
+    "description": "提示词注入与规则管理，提供 Kotlin Compose 桌面 GUI，兼容 DSH 与 dsh-go。",
+    "detail": "docs/DETAIL.md"
+  }
+}
