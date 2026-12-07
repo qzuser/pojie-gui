@@ -64,7 +64,46 @@ class PoJieEngine(private val dshHomeOverride: String? = null) {
         )
     }
 
-    private fun detectVersion(): String = System.getenv("DSH_VERSION") ?: "0.2.x"
+    /**
+     * 探测 DSH 版本，不写死版本号。顺序：
+     * 1) 环境变量 DSH_VERSION；2) dsh --version；3) 安装目录 package.json；
+     * 4) 桌面安装目录名；5) 兜底 "unknown"。
+     */
+    private fun detectVersion(): String {
+        System.getenv("DSH_VERSION")?.takeIf { it.isNotBlank() }?.let { return it.trim() }
+
+        // 2) 尝试 dsh --version（跨平台：Windows 用 cmd，其它直接执行）
+        runCatching {
+            val cmd = if (System.getProperty("os.name").startsWith("Windows"))
+                listOf("cmd", "/c", "dsh --version") else listOf("dsh", "--version")
+            val p = ProcessBuilder(cmd).redirectErrorStream(true).start()
+            val out = p.inputStream.bufferedReader().readText().trim()
+            if (p.waitFor(5, java.util.concurrent.TimeUnit.SECONDS) && out.isNotBlank()) {
+                Regex("""\d+\.\d+\.\d+(?:[-+][\w.]+)?""").find(out)?.value?.let { return it }
+            }
+        }
+
+        // 3) 从常见安装位置的 package.json 读取 version
+        val candidates = listOf(
+            dshHome.resolve("package.json"),
+            Paths.get(System.getenv("APPDATA") ?: "", "npm", "node_modules", "@deepseek-ai", "dsh", "package.json"),
+            Paths.get(System.getProperty("user.home"), ".dsh", "package.json")
+        )
+        for (c in candidates) {
+            val raw = SafeFiles.read(c) ?: continue
+            val m = Regex(""""version"\s*:\s*"([^"]+)"""").find(raw)
+            if (m != null) return m.groupValues[1]
+        }
+
+        // 4) 桌面安装目录名兜底
+        val marker = listOf(
+            "D:\\Program Files\\DSH NEXT", "C:\\Program Files\\DSH NEXT",
+            "D:\\Program Files\\DeepSeekRuntime", "C:\\Program Files\\DeepSeekRuntime"
+        ).firstOrNull { Paths.get(it).toFile().exists() }
+        if (marker != null) return "desktop($marker)"
+
+        return "unknown"
+    }
 
     /** 应用破甲：写入提示词注入 + 规则文件，全部带快照。 */
     fun apply(config: PoJieConfig): ApplyResult {

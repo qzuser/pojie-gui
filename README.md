@@ -26,25 +26,26 @@
 
 ## 构建与运行
 
+项目**不写死任何 JDK 路径或版本号**：Gradle 用运行它的 JVM（由 `JAVA_HOME` 或系统 `PATH`
+决定），JDK 21 / 25 / 27 都能构建，字节码统一产出 JVM 21。他人 clone 后无需改配置。
+
 ```powershell
-# 需要 JDK 21+（用 JDK 27 编译时会自动对齐 JVM target）
-$env:JAVA_HOME = 'C:\Program Files\Java\jdk-27.0.1.0.3'
+# 只需一个 JDK 21+（设不设 JAVA_HOME 都行，Gradle 自动探测）
+gradle compileKotlin test                 # 编译 + 4 个单元测试
+gradle packageUberJarForCurrentOS         # 打包含全部依赖的可执行 jar
+gradle packageExe                         # 打包 Windows 安装 exe（需 WiX）
 
-# 编译 + 测试
-gradle compileKotlin test
-
-# 打包含全部依赖的可执行 jar
-gradle packageUberJarForCurrentOS
-
-# 运行（自动探测 DSH_HOME）
+# 运行 jar（自动探测 DSH_HOME）
 java -jar build/compose/jars/pojie-gui-windows-x64-1.0.0.jar
-
-# 指定 dsh-go 的主目录
 java -jar build/compose/jars/pojie-gui-windows-x64-1.0.0.jar --home D:\dsh-go-home
-
-# 无界面自测（探测 → 应用 → 还原）
 java -jar build/compose/jars/pojie-gui-windows-x64-1.0.0.jar --selftest report.txt
 ```
+
+> **关于 `packageExe` / WiX**：Compose 打 Windows MSI 安装器需要 WiX Toolset 3.11，
+> 首次构建会尝试从 GitHub 下载 `wix311-binaries.zip`。若你的网络访问 GitHub 受限，
+> 可先手动下载该 zip 解压到 `%USERPROFILE%\.gradle\compose-jb\wix311`，或设置环境变量
+> `WIX_PATH` 指向解压目录，再重新运行 `gradle packageExe`。直接发布产物里的
+> `pojie-gui-1.0.0.exe` 不需要这一步。
 
 ## dsh-go 兼容协议
 

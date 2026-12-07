@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     kotlin("jvm") version "2.4.20"
     id("org.jetbrains.kotlin.plugin.compose") version "2.4.20"
@@ -8,6 +10,15 @@ plugins {
 group = "com.yg.pojie"
 version = "1.0.0"
 
+// ── 跨机器工具链自适应 ──────────────────────────────────────────────────
+// 不写死 JDK 路径/版本：Gradle 用运行它的 JVM（由 JAVA_HOME 或系统 PATH 决定），
+// 因此 JDK 21 / 25 / 27 都能构建。字节码固定为 21，Kotlin 2.4 完全支持。
+// 若想强制某个版本，设置环境变量 JAVA_HOME 指向对应 JDK 即可。
+kotlin {
+    compilerOptions { jvmTarget.set(JvmTarget.JVM_21) }
+}
+tasks.withType<JavaCompile>().configureEach { options.release.set(21) }
+
 dependencies {
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
@@ -17,13 +28,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.10.2")
     testImplementation(kotlin("test"))
 }
-
-kotlin {
-    jvmToolchain(27)
-    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_26) }
-}
-
-tasks.withType<JavaCompile>().configureEach { options.release.set(26) }
 
 compose.desktop {
     application {
@@ -38,8 +42,5 @@ compose.desktop {
     }
 }
 
-tasks.jar {
-    manifest { attributes["Main-Class"] = "com.yg.pojie.MainKt" }
-}
-
+tasks.jar { manifest { attributes["Main-Class"] = "com.yg.pojie.MainKt" } }
 tasks.test { useJUnitPlatform() }
