@@ -1,0 +1,30 @@
+# Gradle
+.gradle/
+build/
+!build/                 # keep directory but ignore contents below
+build/*
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Kotlin
+*.kt.tmp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Go bridge binary
+bridge/pojie-bridge
+bridge/pojie-bridge.exe
+
+# Reference material downloaded for study (not part of the product)
+reference/
+
+# Local runtime state
+selftest-home/
+e2e-home/
+*.log
